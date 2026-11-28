@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CatalogoSanitarioController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\ConsultaController;
@@ -136,7 +137,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/reportes/dosis', [ReporteController::class, 'dosis'])
         ->name('reportes.dosis');
 
-    // La administración de cuentas, roles, auditoría e inventario está reservada al Administrador.
+    // La administración de cuentas, roles, auditoría, inventario y catálogos está reservada al Administrador.
     Route::middleware('role:Administrador')->group(function () {
         // Administración de usuarios
         Route::resource('usuarios', UserController::class)
@@ -177,5 +178,24 @@ Route::middleware('auth')->group(function () {
         Route::patch('/inventario/lotes/{lote}/caducidad', [LoteProductoController::class, 'actualizarCaducidad'])
             ->whereNumber('lote')
             ->name('lotes.caducidad');
+
+        // Catálogo de vacunas y desparasitantes
+        Route::get('/catalogos/{tipo}', [CatalogoSanitarioController::class, 'index'])
+            ->whereIn('tipo', ['vacunas', 'desparasitantes'])
+            ->name('catalogos.index');
+
+        Route::post('/catalogos/{tipo}', [CatalogoSanitarioController::class, 'store'])
+            ->whereIn('tipo', ['vacunas', 'desparasitantes'])
+            ->name('catalogos.store');
+
+        Route::put('/catalogos/{tipo}/{id}', [CatalogoSanitarioController::class, 'update'])
+            ->whereIn('tipo', ['vacunas', 'desparasitantes'])
+            ->whereNumber('id')
+            ->name('catalogos.update');
+
+        Route::patch('/catalogos/{tipo}/{id}/estado', [CatalogoSanitarioController::class, 'cambiarEstado'])
+            ->whereIn('tipo', ['vacunas', 'desparasitantes'])
+            ->whereNumber('id')
+            ->name('catalogos.estado');
     });
 });
