@@ -45,6 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::put('/clientes/{cliente}', [ClienteController::class, 'update'])->name('clientes.update');
     Route::get('/mascotas/{mascota}/editar', [MascotaController::class, 'edit'])->name('mascotas.edit');
     Route::put('/mascotas/{mascota}', [MascotaController::class, 'update'])->name('mascotas.update');
+    Route::get('/clientes/{cliente}/mascotas/crear', [MascotaController::class, 'create'])->name('mascotas.create');
+    Route::post('/clientes/{cliente}/mascotas', [MascotaController::class, 'store'])->name('mascotas.store');
 
     Route::get('/citas', [CitaController::class, 'index'])->name('citas.index');
     Route::get('/citas/calendario/eventos', [CitaController::class, 'calendarEvents'])
@@ -136,6 +138,12 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/reportes/dosis', [ReporteController::class, 'dosis'])
         ->name('reportes.dosis');
+
+    Route::get('/reportes/ventas', [ReporteController::class, 'ventas'])
+        ->name('reportes.ventas');
+
+    Route::get('/reportes/inventario', [ReporteController::class, 'inventario'])
+        ->name('reportes.inventario');
 
     // La administración de cuentas, roles, auditoría, inventario y catálogos está reservada al Administrador.
     Route::middleware('role:Administrador')->group(function () {
