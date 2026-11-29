@@ -19,9 +19,9 @@
     {{-- Brillo detrás de la tarjeta --}}
     <div aria-hidden="true" class="pointer-events-none absolute left-1/2 top-1/2 h-96 w-96 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primario-500/10 blur-3xl"></div>
 
-    <div class="relative z-10 flex w-full justify-center">
+    <main class="relative z-10 flex w-full justify-center">
         @yield('contenido')
-    </div>
+    </main>
 
 </body>
 </html>

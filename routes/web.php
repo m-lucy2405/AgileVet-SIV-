@@ -29,7 +29,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Solo para usuarios con sesión iniciada
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'no-cache'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Inicio con los indicadores del día
