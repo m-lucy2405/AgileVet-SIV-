@@ -25,6 +25,7 @@
         $secciones['Administración'] = [
             ['texto' => 'Usuarios', 'url' => route('usuarios.index'), 'ruta' => 'usuarios*'],
             ['texto' => 'Auditoría', 'url' => route('auditoria.index'), 'ruta' => 'auditoria*'],
+            ['texto' => 'Catálogo sanitario', 'url' => route('catalogos.index', 'vacunas'), 'ruta' => 'catalogos*'],
         ];
     }
 @endphp
