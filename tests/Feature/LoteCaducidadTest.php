@@ -81,6 +81,87 @@ class LoteCaducidadTest extends TestCase
         $this->assertSame(0, Producto::query()->count());
     }
 
+
+public function test_expiration_alert_ignores_empty_lots(): void
+{
+    $administrador = $this->createUser('Administrador');
+
+    $this->actingAs($administrador);
+
+    // Crear un producto con un lote próximo a vencer.
+    $lote = $this->createProductoConLote(
+        $administrador,
+        '2026-10-25'
+    );
+
+    $producto = $lote->producto;
+
+    // Comprobar que el lote tiene existencias.
+    $this->assertSame(10, $lote->cantidad_disponible);
+
+    // El producto debe aparecer como próximo a vencer.
+    $this->assertTrue(
+        Producto::query()
+            ->porVencer()
+            ->whereKey($producto->id)
+            ->exists()
+    );
+
+    // Agregar otro lote con fecha de caducidad lejana.
+    $loteLejano = $producto->lotes()->create([
+        'codigo_lote' => 'L-501',
+        'fecha_caducidad' => '2027-06-01',
+        'cantidad_disponible' => 10,
+        'costo_compra' => '4.50',
+    ]);
+
+    // Simular que el lote próximo a vencer se agotó.
+    $lote->update([
+        'cantidad_disponible' => 0,
+    ]);
+
+    // Verificar que el lote quedó sin existencias.
+    $this->assertSame(
+        0,
+        $lote->fresh()->cantidad_disponible
+    );
+
+    // El lote agotado no debe generar una alerta.
+    $this->assertFalse(
+        Producto::query()
+            ->porVencer()
+            ->whereKey($producto->id)
+            ->exists()
+    );
+
+    // Verificar el filtro de inventario.
+    $this->get(route('productos.index', [
+        'alerta' => 'por_vencer',
+    ]))
+        ->assertOk()
+        ->assertViewHas(
+            'productos',
+            fn ($productos): bool => $productos->total() === 0
+        )
+        ->assertViewHas(
+            'resumen',
+            fn ($resumen): bool => $resumen['por_vencer'] === 0
+        );
+
+    // Un lote sin fecha tampoco debe generar una alerta.
+    $loteLejano->update([
+        'fecha_caducidad' => null,
+    ]);
+
+    $this->assertFalse(
+        Producto::query()
+            ->porVencer()
+            ->whereKey($producto->id)
+            ->exists()
+    );
+}
+
+
     public function test_administrator_corrects_lot_expiration_and_it_is_audited(): void
     {
         $administrador = $this->createUser('Administrador');

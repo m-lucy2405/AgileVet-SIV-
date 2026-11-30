@@ -22,20 +22,20 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_rejects_overlapping_appointment_for_same_veterinarian(): void
+    public function test_rechaza_citas_superpuestas_para_el_mismo_veterinario(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $payload = $this->appointmentPayload($veterinarian, $mascota, '2026-10-22T10:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $datos = $this->datosCita($veterinario, $mascota, '2026-10-22T10:00');
 
-        $this->actingAs($veterinarian)
-            ->post(route('citas.store'), $payload)
+        $this->actingAs($veterinario)
+            ->post(route('citas.store'), $datos)
             ->assertRedirect(route('citas.index'));
 
-        $response = $this->post(route('citas.store'), $payload);
+        $respuesta = $this->post(route('citas.store'), $datos);
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'El veterinario ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseCount('citas', 1);
@@ -48,24 +48,24 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_rejects_overlap_when_existing_appointment_starts_first(): void
+    public function test_rechaza_superposicion_cuando_la_cita_existente_comienza_primero(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($veterinarian, $mascota, '2026-10-22 09:45:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($veterinario, $mascota, '2026-10-22 09:45:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->post(
                 route('citas.store'),
-                $this->appointmentPayload(
-                    $veterinarian,
+                $this->datosCita(
+                    $veterinario,
                     $mascota,
                     '2026-10-22T10:00',
                 ),
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'El veterinario ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseCount('citas', 1);
@@ -78,24 +78,24 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_rejects_overlap_when_new_appointment_starts_first(): void
+    public function test_rechaza_superposicion_cuando_la_nueva_cita_comienza_primero(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($veterinarian, $mascota, '2026-10-22 10:15:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($veterinario, $mascota, '2026-10-22 10:15:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->post(
                 route('citas.store'),
-                $this->appointmentPayload(
-                    $veterinarian,
+                $this->datosCita(
+                    $veterinario,
                     $mascota,
                     '2026-10-22T10:00',
                 ),
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'El veterinario ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseCount('citas', 1);
@@ -108,27 +108,27 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_allows_same_time_for_different_veterinarians(): void
+    public function test_permite_citas_simultaneas_con_diferentes_veterinarios(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $firstVeterinarian = $this->createVeterinarian();
-        $secondVeterinarian = $this->createVeterinarian();
-        $firstMascota = $this->createMascota();
-        $secondMascota = $this->createMascota('Michi');
+        $primerVeterinario = $this->crearVeterinario();
+        $segundoVeterinario = $this->crearVeterinario();
+        $primeraMascota = $this->crearMascota();
+        $segundaMascota = $this->crearMascota('Michi');
 
-        $this->actingAs($firstVeterinarian)
+        $this->actingAs($primerVeterinario)
             ->post(
                 route('citas.store'),
-                $this->appointmentPayload($firstVeterinarian, $firstMascota, '2026-10-22T10:00'),
+                $this->datosCita($primerVeterinario, $primeraMascota, '2026-10-22T10:00'),
             )
             ->assertRedirect(route('citas.index'));
 
-        $response = $this->post(
+        $respuesta = $this->post(
             route('citas.store'),
-            $this->appointmentPayload($secondVeterinarian, $secondMascota, '2026-10-22T10:00'),
+            $this->datosCita($segundoVeterinario, $segundaMascota, '2026-10-22T10:00'),
         );
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseCount('citas', 2);
     }
 
@@ -139,21 +139,21 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_rejects_same_pet_with_different_veterinarians_at_same_time(): void
+    public function test_rechaza_citas_simultaneas_para_la_misma_mascota(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $firstVeterinarian = $this->createVeterinarian();
-        $secondVeterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($firstVeterinarian, $mascota, '2026-10-22 10:00:00');
+        $primerVeterinario = $this->crearVeterinario();
+        $segundoVeterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($primerVeterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($secondVeterinarian)
+        $respuesta = $this->actingAs($segundoVeterinario)
             ->post(
                 route('citas.store'),
-                $this->appointmentPayload($secondVeterinarian, $mascota, '2026-10-22T10:00'),
+                $this->datosCita($segundoVeterinario, $mascota, '2026-10-22T10:00'),
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'mascota_id' => 'La mascota ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseCount('citas', 1);
@@ -166,21 +166,21 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_allows_adjacent_thirty_minute_slots_for_same_veterinarian(): void
+    public function test_permite_citas_consecutivas_de_treinta_minutos(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $payload = $this->appointmentPayload($veterinarian, $mascota, '2026-10-22T10:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $datos = $this->datosCita($veterinario, $mascota, '2026-10-22T10:00');
 
-        $this->actingAs($veterinarian)
-            ->post(route('citas.store'), $payload)
+        $this->actingAs($veterinario)
+            ->post(route('citas.store'), $datos)
             ->assertRedirect(route('citas.index'));
 
-        $payload['fecha_cita'] = '2026-10-22T10:30';
-        $response = $this->post(route('citas.store'), $payload);
+        $datos['fecha_cita'] = '2026-10-22T10:30';
+        $respuesta = $this->post(route('citas.store'), $datos);
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseCount('citas', 2);
     }
 
@@ -191,23 +191,23 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_update_saves_changes_when_new_schedule_is_available(): void
+    public function test_actualiza_cita_cuando_el_nuevo_horario_esta_disponible(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
-        $payload = $this->appointmentPayload(
-            $veterinarian,
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
+        $datos = $this->datosCita(
+            $veterinario,
             $mascota,
             '2026-10-22T11:00',
         );
-        $payload['motivo'] = 'Consulta de seguimiento';
+        $datos['motivo'] = 'Consulta de seguimiento';
 
-        $response = $this->actingAs($veterinarian)
-            ->put(route('citas.update', $cita), $payload);
+        $respuesta = $this->actingAs($veterinario)
+            ->put(route('citas.update', $cita), $datos);
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseHas('citas', [
             'id' => $cita->id,
             'fecha_cita' => '2026-10-22 11:00:00',
@@ -222,23 +222,23 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_update_rejects_schedule_conflict_and_preserves_existing_data(): void
+    public function test_rechaza_actualizacion_con_conflicto_y_conserva_datos(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
-        $this->createCita($veterinarian, $mascota, '2026-10-22 10:30:00');
-        $payload = $this->appointmentPayload(
-            $veterinarian,
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
+        $this->crearCita($veterinario, $mascota, '2026-10-22 10:30:00');
+        $datos = $this->datosCita(
+            $veterinario,
             $mascota,
             '2026-10-22T10:30',
         );
 
-        $response = $this->actingAs($veterinarian)
-            ->put(route('citas.update', $cita), $payload);
+        $respuesta = $this->actingAs($veterinario)
+            ->put(route('citas.update', $cita), $datos);
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'El veterinario ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseHas('citas', [
@@ -254,22 +254,22 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_update_rejects_moving_pet_onto_its_other_appointment(): void
+    public function test_rechaza_reprogramar_mascota_en_horario_de_otra_cita_suya(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $firstVeterinarian = $this->createVeterinarian();
-        $secondVeterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($firstVeterinarian, $mascota, '2026-10-22 10:00:00');
-        $cita = $this->createCita($secondVeterinarian, $mascota, '2026-10-22 11:00:00');
+        $primerVeterinario = $this->crearVeterinario();
+        $segundoVeterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($primerVeterinario, $mascota, '2026-10-22 10:00:00');
+        $cita = $this->crearCita($segundoVeterinario, $mascota, '2026-10-22 11:00:00');
 
-        $response = $this->actingAs($secondVeterinarian)
+        $respuesta = $this->actingAs($segundoVeterinario)
             ->put(
                 route('citas.update', $cita),
-                $this->appointmentPayload($secondVeterinarian, $mascota, '2026-10-22T10:00'),
+                $this->datosCita($segundoVeterinario, $mascota, '2026-10-22T10:00'),
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'mascota_id' => 'La mascota ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseHas('citas', [
@@ -285,14 +285,14 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_destroy_cancels_appointment_and_releases_its_schedule(): void
+    public function test_cancela_cita_y_libera_su_horario(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $this->actingAs($veterinarian)
+        $this->actingAs($veterinario)
             ->delete(route('citas.destroy', $cita))
             ->assertRedirect(route('citas.index'));
 
@@ -301,12 +301,12 @@ class CitaControllerTest extends TestCase
             'estado' => 'cancelada',
         ]);
 
-        $response = $this->post(
+        $respuesta = $this->post(
             route('citas.store'),
-            $this->appointmentPayload($veterinarian, $mascota, '2026-10-22T10:00'),
+            $this->datosCita($veterinario, $mascota, '2026-10-22T10:00'),
         );
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseCount('citas', 2);
     }
 
@@ -317,17 +317,17 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_destroy_cancels_appointment_for_inactive_veterinarian(): void
+    public function test_permite_cancelar_cita_de_veterinario_inactivo(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
-        $veterinarian->update(['estado' => false]);
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
+        $veterinario->update(['estado' => false]);
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->delete(route('citas.destroy', $cita));
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseHas('citas', [
             'id' => $cita->id,
             'estado' => 'cancelada',
@@ -341,16 +341,16 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_change_status_updates_appointment_state(): void
+    public function test_actualiza_estado_de_la_cita(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->patch(route('citas.estado', $cita), ['estado' => 'no_asistio']);
 
-        $response->assertRedirect(route('citas.index'));
+        $respuesta->assertRedirect(route('citas.index'));
         $this->assertDatabaseHas('citas', [
             'id' => $cita->id,
             'estado' => 'no_asistio',
@@ -364,30 +364,30 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_change_status_rejects_reactivation_when_schedule_is_occupied(): void
+    public function test_rechaza_reactivar_cita_si_el_horario_esta_ocupado(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cancelledAppointment = $this->createCita(
-            $veterinarian,
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $citaCancelada = $this->crearCita(
+            $veterinario,
             $mascota,
             '2026-10-22 10:00:00',
             'cancelada',
         );
-        $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->patch(
-                route('citas.estado', $cancelledAppointment),
+                route('citas.estado', $citaCancelada),
                 ['estado' => 'pendiente'],
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'El veterinario ya tiene una cita en ese horario.',
         ]);
         $this->assertDatabaseHas('citas', [
-            'id' => $cancelledAppointment->id,
+            'id' => $citaCancelada->id,
             'estado' => 'cancelada',
         ]);
     }
@@ -399,16 +399,16 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_change_status_rejects_unknown_state(): void
+    public function test_rechaza_estado_desconocido(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->patch(route('citas.estado', $cita), ['estado' => 'desconocida']);
 
-        $response->assertSessionHasErrors('estado');
+        $respuesta->assertSessionHasErrors('estado');
         $this->assertDatabaseHas('citas', [
             'id' => $cita->id,
             'estado' => 'pendiente',
@@ -422,23 +422,23 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_store_rejects_appointment_outside_business_hours(): void
+    public function test_rechaza_citas_fuera_del_horario_laboral(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->post(
                 route('citas.store'),
-                $this->appointmentPayload(
-                    $veterinarian,
+                $this->datosCita(
+                    $veterinario,
                     $mascota,
                     '2026-10-22T18:00',
                 ),
             );
 
-        $response->assertSessionHasErrors([
+        $respuesta->assertSessionHasErrors([
             'fecha_cita' => 'La cita debe ser futura, de lunes a sábado, entre las 07:00 y las 17:30, en bloques de 30 minutos.',
         ]);
         $this->assertDatabaseCount('citas', 0);
@@ -454,16 +454,16 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_calendar_events_returns_fullcalendar_json(): void
+    public function test_devuelve_eventos_del_calendario_en_formato_json_de_fullcalendar(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->getJson(route('citas.calendario.eventos'));
 
-        $response->assertOk()
+        $respuesta->assertOk()
             ->assertJsonCount(1)
             ->assertJsonPath('0.id', $cita->id)
             ->assertJsonPath('0.title', 'Luna - Consulta de prueba')
@@ -479,23 +479,23 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_daily_reminders_filters_by_date_and_pending_status(): void
+    public function test_filtra_recordatorios_por_fecha_y_estado_pendiente(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $cita = $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
-        $this->createCita(
-            $veterinarian,
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $cita = $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
+        $this->crearCita(
+            $veterinario,
             $mascota,
             '2026-10-22 11:00:00',
             'cancelada',
         );
-        $this->createCita($veterinarian, $mascota, '2026-10-23 10:00:00');
+        $this->crearCita($veterinario, $mascota, '2026-10-23 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->getJson(route('citas.recordatorios.datos', ['fecha' => '2026-10-22']));
 
-        $response->assertOk()
+        $respuesta->assertOk()
             ->assertJsonPath('fecha', '2026-10-22')
             ->assertJsonCount(1, 'recordatorios')
             ->assertJsonPath('recordatorios.0.id', $cita->id)
@@ -512,18 +512,18 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_daily_reminders_default_to_tomorrow(): void
+    public function test_utiliza_el_dia_siguiente_para_recordatorios_por_defecto(): void
     {
         $this->travelTo(CarbonImmutable::parse('2026-10-20 06:00:00'));
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($veterinarian, $mascota, '2026-10-21 10:00:00');
-        $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($veterinario, $mascota, '2026-10-21 10:00:00');
+        $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->getJson(route('citas.recordatorios.datos'));
 
-        $response->assertOk()
+        $respuesta->assertOk()
             ->assertJsonPath('fecha', '2026-10-21')
             ->assertJsonCount(1, 'recordatorios');
     }
@@ -535,14 +535,14 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_daily_reminders_reject_invalid_date_format(): void
+    public function test_rechaza_formato_de_fecha_invalido_en_recordatorios(): void
     {
-        $veterinarian = $this->createVeterinarian();
+        $veterinario = $this->crearVeterinario();
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->getJson(route('citas.recordatorios.datos', ['fecha' => '22-10-2026']));
 
-        $response->assertUnprocessable()
+        $respuesta->assertUnprocessable()
             ->assertJsonValidationErrors('fecha');
     }
 
@@ -553,7 +553,7 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_json_appointment_endpoints_require_authentication(): void
+    public function test_requiere_autenticacion_para_consultar_citas_en_json(): void
     {
         $this->getJson(route('citas.calendario.eventos'))->assertUnauthorized();
         $this->getJson(route('citas.recordatorios.datos'))->assertUnauthorized();
@@ -566,16 +566,16 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    public function test_reminders_page_renders_appointments_for_selected_date(): void
+    public function test_muestra_citas_pendientes_de_la_fecha_seleccionada(): void
     {
-        $veterinarian = $this->createVeterinarian();
-        $mascota = $this->createMascota();
-        $this->createCita($veterinarian, $mascota, '2026-10-22 10:00:00');
+        $veterinario = $this->crearVeterinario();
+        $mascota = $this->crearMascota();
+        $this->crearCita($veterinario, $mascota, '2026-10-22 10:00:00');
 
-        $response = $this->actingAs($veterinarian)
+        $respuesta = $this->actingAs($veterinario)
             ->get(route('citas.recordatorios', ['fecha' => '2026-10-22']));
 
-        $response->assertOk()
+        $respuesta->assertOk()
             ->assertSee('Luna')
             ->assertSee('Cliente de prueba')
             ->assertSee('70000000');
@@ -588,14 +588,14 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    private function createVeterinarian(): User
+    private function crearVeterinario(): User
     {
-        $role = Role::query()->firstOrCreate(
+        $rol = Role::query()->firstOrCreate(
             ['nombre' => 'Veterinario'],
             ['descripcion' => 'Usuario veterinario para pruebas.'],
         );
 
-        return User::factory()->create(['rol_id' => $role->id]);
+        return User::factory()->create(['rol_id' => $rol->id]);
     }
 
     /**
@@ -606,7 +606,7 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    private function createMascota(string $nombre = 'Luna'): Mascota
+    private function crearMascota(string $nombre = 'Luna'): Mascota
     {
         $cliente = Cliente::query()->create([
             'nombre' => 'Cliente de prueba',
@@ -627,7 +627,7 @@ class CitaControllerTest extends TestCase
     /**
      * Crea una cita existente para preparar escenarios de actualización o cancelación.
      *
-     * @param  User  $veterinarian  Veterinario asignado a la cita.
+     * @param  User  $veterinario  Veterinario asignado a la cita.
      * @param  Mascota  $mascota  Mascota atendida en la cita.
      * @param  string  $fechaHora  Fecha y hora persistidas en formato SQL.
      * @param  string  $estado  Estado inicial de la cita.
@@ -635,15 +635,15 @@ class CitaControllerTest extends TestCase
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    private function createCita(
-        User $veterinarian,
+    private function crearCita(
+        User $veterinario,
         Mascota $mascota,
         string $fechaHora,
         string $estado = 'pendiente',
     ): Cita {
         return Cita::query()->create([
             'mascota_id' => $mascota->id,
-            'veterinario_id' => $veterinarian->id,
+            'veterinario_id' => $veterinario->id,
             'fecha_cita' => $fechaHora,
             'estado' => $estado,
             'motivo' => 'Consulta de prueba',
@@ -653,21 +653,21 @@ class CitaControllerTest extends TestCase
     /**
      * Prepara los datos comunes de una solicitud de creación o actualización.
      *
-     * @param  User  $veterinarian  Veterinario seleccionado para la cita.
+     * @param  User  $veterinario  Veterinario seleccionado para la cita.
      * @param  Mascota  $mascota  Mascota seleccionada para la cita.
      * @param  string  $fechaHora  Fecha y hora en formato de datetime-local.
      * @return array<string, int|string> Datos de cita aceptados por el controlador.
      *
      * @author Equipo de desarrollo AgileVet-SIV
      */
-    private function appointmentPayload(
-        User $veterinarian,
+    private function datosCita(
+        User $veterinario,
         Mascota $mascota,
         string $fechaHora,
     ): array {
         return [
             'mascota_id' => $mascota->id,
-            'veterinario_id' => $veterinarian->id,
+            'veterinario_id' => $veterinario->id,
             'fecha_cita' => $fechaHora,
             'motivo' => 'Consulta general',
             'observaciones' => '',

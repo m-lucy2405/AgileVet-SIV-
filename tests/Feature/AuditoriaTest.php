@@ -37,13 +37,17 @@ class AuditoriaTest extends TestCase
      | Trait Auditable
      * ------------------------------------------------------------------ */
 
-    public function test_creating_a_model_registers_its_values(): void
+    public function test_creacion_de_un_modelo_registra_sus_valores(): void
     {
-        $veterinario = $this->createUser('Veterinario');
-        $mascota = $this->createMascota();
+        $veterinario = $this->crearUsuario('Veterinario');
+        $mascota = $this->crearMascota();
 
         $this->actingAs($veterinario);
-        $expediente = $mascota->expediente()->create(['fecha_apertura' => now(), 'alergias' => 'Polen']);
+
+        $expediente = $mascota->expediente()->create([
+            'fecha_apertura' => now(),
+            'alergias' => 'Polen',
+        ]);
 
         $registro = $this->ultimoRegistro('expedientes');
 
@@ -54,37 +58,61 @@ class AuditoriaTest extends TestCase
         $this->assertSame('Polen', $registro->valores_nuevos['alergias']);
     }
 
-    public function test_updating_a_model_registers_only_changed_fields_with_before_and_after(): void
+    public function test_registra_solo_campos_modificados_con_valores_anteriores_y_nuevos(): void
     {
-        $veterinario = $this->createUser('Veterinario');
-        $expediente = $this->createExpediente(['alergias' => 'Ninguna', 'antecedentes' => 'Sin antecedentes']);
+        $veterinario = $this->crearUsuario('Veterinario');
+
+        $expediente = $this->crearExpediente([
+            'alergias' => 'Ninguna',
+            'antecedentes' => 'Sin antecedentes',
+        ]);
 
         $this->actingAs($veterinario);
-        $expediente->update(['alergias' => 'Penicilina', 'antecedentes' => 'Sin antecedentes']);
+
+        $expediente->update([
+            'alergias' => 'Penicilina',
+            'antecedentes' => 'Sin antecedentes',
+        ]);
 
         $registro = $this->ultimoRegistro('expedientes');
 
         $this->assertSame(Auditoria::MODIFICAR, $registro->accion);
-        // Solo las alergias cambiaron: los antecedentes no deben aparecer
-        $this->assertSame(['alergias' => 'Ninguna'], $registro->valores_anteriores);
-        $this->assertSame(['alergias' => 'Penicilina'], $registro->valores_nuevos);
+
+        // Solo las alergias cambiaron: los antecedentes no deben aparecer.
+        $this->assertSame(
+            ['alergias' => 'Ninguna'],
+            $registro->valores_anteriores
+        );
+
+        $this->assertSame(
+            ['alergias' => 'Penicilina'],
+            $registro->valores_nuevos
+        );
     }
 
-    public function test_touching_only_timestamps_does_not_register_anything(): void
+    public function test_no_registra_cambios_exclusivos_de_marcas_de_tiempo(): void
     {
-        $expediente = $this->createExpediente();
+        $expediente = $this->crearExpediente();
 
-        $this->actingAs($this->createUser('Veterinario'));
+        $this->actingAs($this->crearUsuario('Veterinario'));
+
         $this->travel(1)->hours();
+
         $expediente->touch();
 
-        $this->assertSame(0, Auditoria::query()->where('tabla_afectada', 'expedientes')->count());
+        $this->assertSame(
+            0,
+            Auditoria::query()
+                ->where('tabla_afectada', 'expedientes')
+                ->count()
+        );
     }
 
-    public function test_deleting_a_model_registers_its_previous_values(): void
+    public function test_eliminacion_de_un_modelo_registra_sus_valores_anteriores(): void
     {
-        $veterinario = $this->createUser('Veterinario');
-        $expediente = $this->createExpediente();
+        $veterinario = $this->crearUsuario('Veterinario');
+        $expediente = $this->crearExpediente();
+
         $consulta = Consulta::query()->create([
             'expediente_id' => $expediente->id,
             'veterinario_id' => $veterinario->id,
@@ -92,6 +120,7 @@ class AuditoriaTest extends TestCase
             'motivo' => 'Control',
             'diagnostico' => 'Sano',
         ]);
+
         $tratamiento = Tratamiento::query()->create([
             'consulta_id' => $consulta->id,
             'medicamento' => 'Amoxicilina',
@@ -101,55 +130,95 @@ class AuditoriaTest extends TestCase
         ]);
 
         $this->actingAs($veterinario);
+
         $tratamiento->delete();
 
         $registro = $this->ultimoRegistro('tratamientos');
 
         $this->assertSame(Auditoria::ELIMINAR, $registro->accion);
-        $this->assertSame('Amoxicilina', $registro->valores_anteriores['medicamento']);
+
+        $this->assertSame(
+            'Amoxicilina',
+            $registro->valores_anteriores['medicamento']
+        );
+
         $this->assertNull($registro->valores_nuevos);
     }
 
-    public function test_passwords_are_never_stored(): void
+    public function test_las_contrasenas_nunca_se_almacenan_en_la_auditoria(): void
     {
-        $administrador = $this->createUser('Administrador');
-        $usuario = $this->createUser('Recepcionista');
+        $administrador = $this->crearUsuario('Administrador');
+        $usuario = $this->crearUsuario('Recepcionista');
 
         $this->actingAs($administrador);
 
-        // Solo la contraseña: no hay cambios que mostrar, así que no se registra nada
-        $usuario->update(['password_hash' => 'otra-contraseña-segura']);
-        $this->assertSame(0, Auditoria::query()->where('tabla_afectada', 'users')->where('accion', Auditoria::MODIFICAR)->count());
+        // Si solo cambia la contraseña, no se registra nada.
+        $usuario->update([
+            'password_hash' => 'otra-contraseña-segura',
+        ]);
 
-        // Nombre y contraseña: se registra el nombre, pero nunca la contraseña
-        $usuario->update(['nombre' => 'Nuevo nombre', 'password_hash' => 'otra-contraseña-mas']);
+        $this->assertSame(
+            0,
+            Auditoria::query()
+                ->where('tabla_afectada', 'users')
+                ->where('accion', Auditoria::MODIFICAR)
+                ->count()
+        );
+
+        // Se registra el nombre, pero nunca la contraseña.
+        $usuario->update([
+            'nombre' => 'Nuevo nombre',
+            'password_hash' => 'otra-contraseña-mas',
+        ]);
+
         $registro = $this->ultimoRegistro('users');
 
-        $this->assertSame(['nombre' => 'Nuevo nombre'], $registro->valores_nuevos);
-        $this->assertArrayNotHasKey('password_hash', $registro->valores_anteriores);
+        $this->assertSame(
+            ['nombre' => 'Nuevo nombre'],
+            $registro->valores_nuevos
+        );
 
-        // Ningún registro de la auditoría contiene la contraseña
-        Auditoria::query()->get()->each(function (Auditoria $auditoria): void {
-            $this->assertArrayNotHasKey('password_hash', $auditoria->valores_nuevos ?? []);
-            $this->assertArrayNotHasKey('password_hash', $auditoria->valores_anteriores ?? []);
-        });
+        $this->assertArrayNotHasKey(
+            'password_hash',
+            $registro->valores_anteriores
+        );
+
+        // Ningún registro de auditoría contiene la contraseña.
+        Auditoria::query()->get()->each(
+            function (Auditoria $auditoria): void {
+                $this->assertArrayNotHasKey(
+                    'password_hash',
+                    $auditoria->valores_nuevos ?? []
+                );
+
+                $this->assertArrayNotHasKey(
+                    'password_hash',
+                    $auditoria->valores_anteriores ?? []
+                );
+            }
+        );
     }
 
-    public function test_nothing_is_registered_without_an_authenticated_user(): void
+    public function test_no_registra_cambios_sin_un_usuario_autenticado(): void
     {
-        // Sin actingAs(): como en los seeders o en la consola
-        $this->createExpediente(['alergias' => 'Polen']);
+        // Sin actingAs(): como en los seeders o en la consola.
+        $this->crearExpediente([
+            'alergias' => 'Polen',
+        ]);
 
-        $this->assertSame(0, Auditoria::query()->count());
+        $this->assertSame(
+            0,
+            Auditoria::query()->count()
+        );
     }
 
     /* ------------------------------------------------------------------
      | Sesiones
      * ------------------------------------------------------------------ */
 
-    public function test_login_and_logout_are_registered(): void
+    public function test_registra_el_inicio_y_cierre_de_sesion(): void
     {
-        $usuario = $this->createUser('Recepcionista');
+        $usuario = $this->crearUsuario('Recepcionista');
 
         event(new Login('web', $usuario, false));
         event(new Logout('web', $usuario));
@@ -159,6 +228,7 @@ class AuditoriaTest extends TestCase
             'accion' => Auditoria::INICIO_SESION,
             'tabla_afectada' => 'users',
         ]);
+
         $this->assertDatabaseHas('auditoria', [
             'usuario_id' => $usuario->id,
             'accion' => Auditoria::CIERRE_SESION,
@@ -170,16 +240,20 @@ class AuditoriaTest extends TestCase
      | Pantalla del administrador
      * ------------------------------------------------------------------ */
 
-    public function test_administrator_sees_the_list_and_filters_by_action(): void
+    public function test_administrador_visualiza_registros_y_filtra_por_accion(): void
     {
-        $administrador = $this->createUser('Administrador');
-        $veterinario = $this->createUser('Veterinario');
+        $administrador = $this->crearUsuario('Administrador');
+        $veterinario = $this->crearUsuario('Veterinario');
+
         event(new Login('web', $veterinario, false));
 
         $this->actingAs($veterinario);
-        $this->createExpediente(['alergias' => 'Polen']);
 
-        // Sin filtros: aparecen el inicio de sesión y la creación del expediente
+        $this->crearExpediente([
+            'alergias' => 'Polen',
+        ]);
+
+        // Sin filtros: aparecen el inicio de sesión y la creación del expediente.
         $this->actingAs($administrador)
             ->get(route('auditoria.index'))
             ->assertOk()
@@ -191,8 +265,10 @@ class AuditoriaTest extends TestCase
                     && $acciones->contains(Auditoria::CREAR);
             });
 
-        // Filtrando por inicio de sesión: solo queda ese registro
-        $this->get(route('auditoria.index', ['accion' => Auditoria::INICIO_SESION]))
+        // Filtrando por inicio de sesión: solo queda ese registro.
+        $this->get(route('auditoria.index', [
+            'accion' => Auditoria::INICIO_SESION,
+        ]))
             ->assertOk()
             ->assertViewHas('registros', function ($registros): bool {
                 return $registros->total() === 1
@@ -200,13 +276,20 @@ class AuditoriaTest extends TestCase
             });
     }
 
-    public function test_administrator_sees_the_detail_with_before_and_after(): void
+    public function test_administrador_visualiza_valores_anteriores_y_nuevos(): void
     {
-        $administrador = $this->createUser('Administrador');
-        $expediente = $this->createExpediente(['alergias' => 'Ninguna']);
+        $administrador = $this->crearUsuario('Administrador');
 
-        $this->actingAs($this->createUser('Veterinario'));
-        $expediente->update(['alergias' => 'Penicilina']);
+        $expediente = $this->crearExpediente([
+            'alergias' => 'Ninguna',
+        ]);
+
+        $this->actingAs($this->crearUsuario('Veterinario'));
+
+        $expediente->update([
+            'alergias' => 'Penicilina',
+        ]);
+
         $registro = $this->ultimoRegistro('expedientes');
 
         $this->actingAs($administrador)
@@ -218,9 +301,10 @@ class AuditoriaTest extends TestCase
             ->assertSee('Penicilina');
     }
 
-    public function test_receptionist_cannot_access_the_audit(): void
+    public function test_recepcionista_no_puede_acceder_a_la_auditoria(): void
     {
-        $recepcionista = $this->createUser('Recepcionista');
+        $recepcionista = $this->crearUsuario('Recepcionista');
+
         $registro = Auditoria::query()->create([
             'usuario_id' => $recepcionista->id,
             'accion' => Auditoria::INICIO_SESION,
@@ -231,43 +315,55 @@ class AuditoriaTest extends TestCase
 
         $this->actingAs($recepcionista);
 
-        $this->get(route('auditoria.index'))->assertForbidden();
-        $this->get(route('auditoria.show', $registro))->assertForbidden();
+        $this->get(route('auditoria.index'))
+            ->assertForbidden();
+
+        $this->get(route('auditoria.show', $registro))
+            ->assertForbidden();
     }
 
-    public function test_audit_requires_authentication(): void
+    public function test_auditoria_requiere_autenticacion(): void
     {
-        $this->get(route('auditoria.index'))->assertRedirect(route('login'));
+        $this->get(route('auditoria.index'))
+            ->assertRedirect(route('login'));
     }
 
-    public function test_date_filter_rejects_an_inverted_range(): void
+    public function test_filtro_de_fechas_rechaza_un_rango_invertido(): void
     {
-        $this->actingAs($this->createUser('Administrador'))
-            ->get(route('auditoria.index', ['desde' => '2026-10-20', 'hasta' => '2026-10-10']))
-            ->assertSessionHasErrors(['hasta' => 'La fecha final debe ser igual o posterior a la fecha inicial.']);
+        $this->actingAs($this->crearUsuario('Administrador'))
+            ->get(route('auditoria.index', [
+                'desde' => '2026-10-20',
+                'hasta' => '2026-10-10',
+            ]))
+            ->assertSessionHasErrors([
+                'hasta' => 'La fecha final debe ser igual o posterior a la fecha inicial.',
+            ]);
     }
 
     /* ------------------------------------------------------------------
-     | Ayudantes
+     | Métodos auxiliares
      * ------------------------------------------------------------------ */
 
     /**
-     * Crea un usuario activo con el rol indicado (sin sesión, no queda en la auditoría).
+     * Crea un usuario activo con el rol indicado
+     * (sin sesión, no queda en la auditoría).
      */
-    private function createUser(string $rol): User
+    private function crearUsuario(string $rol): User
     {
-        $role = Role::query()->firstOrCreate(
+        $registroRol = Role::query()->firstOrCreate(
             ['nombre' => $rol],
             ['descripcion' => "Rol {$rol} para pruebas."],
         );
 
-        return User::factory()->create(['rol_id' => $role->id]);
+        return User::factory()->create([
+            'rol_id' => $registroRol->id,
+        ]);
     }
 
     /**
      * Crea una mascota con su propietario.
      */
-    private function createMascota(): Mascota
+    private function crearMascota(): Mascota
     {
         $cliente = Cliente::query()->create([
             'nombre' => 'Cliente de prueba',
@@ -287,11 +383,16 @@ class AuditoriaTest extends TestCase
     /**
      * Crea un expediente con los datos indicados.
      *
-     * @param  array<string, mixed>  $datos  Datos adicionales del expediente.
+     * @param array<string, mixed> $datos Datos adicionales del expediente.
      */
-    private function createExpediente(array $datos = []): Expediente
+    private function crearExpediente(array $datos = []): Expediente
     {
-        return $this->createMascota()->expediente()->create(['fecha_apertura' => now(), ...$datos]);
+        return $this->crearMascota()
+            ->expediente()
+            ->create([
+                'fecha_apertura' => now(),
+                ...$datos,
+            ]);
     }
 
     /**
@@ -299,6 +400,9 @@ class AuditoriaTest extends TestCase
      */
     private function ultimoRegistro(string $tabla): Auditoria
     {
-        return Auditoria::query()->where('tabla_afectada', $tabla)->latest('id')->firstOrFail();
+        return Auditoria::query()
+            ->where('tabla_afectada', $tabla)
+            ->latest('id')
+            ->firstOrFail();
     }
 }
