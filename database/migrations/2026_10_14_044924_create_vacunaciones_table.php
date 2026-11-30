@@ -13,18 +13,18 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('expediente_id')
-                  ->constrained('expedientes')
-                  ->restrictOnDelete();
+                ->constrained('expedientes')
+                ->restrictOnDelete();
 
             $table->string('nombre_vacuna', 150);
 
             $table->date('fecha_aplicacion');
 
             $table->date('proxima_dosis')
-                  ->nullable();
+                ->nullable();
 
             $table->text('observaciones')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

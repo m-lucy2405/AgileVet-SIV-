@@ -11,7 +11,6 @@ use Tests\TestCase;
 /**
  * Verifica el registro HTTP transaccional de clientes y mascotas.
  *
- * @package Tests\Feature\Http\Controllers
  * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
  */
 class ClienteControllerTest extends TestCase
@@ -21,7 +20,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Redirige a autenticación y no persiste datos para visitantes.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return void No retorna un valor.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -38,7 +36,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Muestra el formulario conectado al endpoint de registro.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return void No retorna un valor.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -56,7 +53,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Persiste el cliente y todas sus mascotas relacionadas en una sola operación.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return void No retorna un valor.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -102,7 +98,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Rechaza especies no admitidas sin persistir parcialmente el registro.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return void No retorna un valor.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -124,7 +119,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Rechaza atributos inesperados para impedir asignaciones no autorizadas.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return void No retorna un valor.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -146,7 +140,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Devuelve los datos válidos de un cliente con dos mascotas de prueba.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return array<string, mixed> Datos para la petición de registro.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
@@ -186,7 +179,6 @@ class ClienteControllerTest extends TestCase
     /**
      * Crea un usuario autenticado con un rol válido para la llave foránea.
      *
-     * @package Tests\Feature\Http\Controllers
      * @return User Usuario persistido para la prueba.
      *
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>

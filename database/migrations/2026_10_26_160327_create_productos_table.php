@@ -18,18 +18,18 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('categoria_id')
-                  ->constrained('categorias_productos')
-                  ->restrictOnDelete();
+                ->constrained('categorias_productos')
+                ->restrictOnDelete();
 
             // Código interno o de barras
             $table->string('codigo', 50)
-                  ->unique();
+                ->unique();
 
             $table->string('nombre', 150)
-                  ->index();
+                ->index();
 
             $table->text('descripcion')
-                  ->nullable();
+                ->nullable();
 
             // Ej. unidad, caja, frasco, kg
             $table->string('unidad', 30);
@@ -40,19 +40,19 @@ return new class extends Migration
 
             // Existencias actuales: nunca negativas
             $table->unsignedInteger('stock')
-                  ->default(0);
+                ->default(0);
 
             // Al llegar a este número se avisa que hay que reponer
             $table->unsignedInteger('stock_minimo')
-                  ->default(0);
+                ->default(0);
 
             // Importante para medicamentos y vacunas
             $table->date('fecha_vencimiento')
-                  ->nullable();
+                ->nullable();
 
             // En lugar de borrar, se desactiva para conservar el historial
             $table->boolean('activo')
-                  ->default(true);
+                ->default(true);
 
             $table->timestamps();
         });

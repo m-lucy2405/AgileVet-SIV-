@@ -12,7 +12,6 @@ use Illuminate\View\View;
 /**
  * Registra, lista y edita los clientes y las mascotas que tienen a su cargo.
  *
- * @package App\Http\Controllers
  * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
  */
 class ClienteController extends Controller
@@ -33,7 +32,6 @@ class ClienteController extends Controller
     /**
      * Valida y registra un cliente junto con sus mascotas en una transacción.
      *
-     * @package App\Http\Controllers
      * @param  StoreClienteRequest  $request  Datos validados del cliente y sus mascotas.
      * @return RedirectResponse Redirección al formulario con un mensaje de resultado.
      *

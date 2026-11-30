@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 /**
  * Representa una mascota registrada en la clínica veterinaria.
  *
- * @package App\Models
  * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
  */
 class Mascota extends Model
@@ -45,9 +44,7 @@ class Mascota extends Model
     /**
      * Una mascota pertenece a un cliente.
      *
-     * @package App\Models
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
     public function cliente(): BelongsTo
     {
@@ -60,9 +57,7 @@ class Mascota extends Model
     /**
      * Una mascota puede tener muchas citas.
      *
-     * @package App\Models
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function citas(): HasMany
     {
@@ -75,9 +70,7 @@ class Mascota extends Model
     /**
      * Una mascota tiene un expediente clínico.
      *
-     * @package App\Models
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne
      */
     public function expediente(): HasOne
     {

@@ -17,23 +17,23 @@ return new class extends Migration
 
             // Cada mascota tiene un solo expediente clínico
             $table->foreignId('mascota_id')
-                  ->unique()
-                  ->constrained('mascotas')
-                  ->restrictOnDelete();
+                ->unique()
+                ->constrained('mascotas')
+                ->restrictOnDelete();
 
             $table->dateTime('fecha_apertura');
 
             $table->text('antecedentes')
-                  ->nullable();
+                ->nullable();
 
             $table->text('alergias')
-                  ->nullable();
+                ->nullable();
 
             $table->text('enfermedades_cronicas')
-                  ->nullable();
+                ->nullable();
 
             $table->text('observaciones')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

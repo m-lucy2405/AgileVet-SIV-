@@ -13,26 +13,26 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('cliente_id')
-                  ->constrained('clientes')
-                  ->restrictOnDelete();
+                ->constrained('clientes')
+                ->restrictOnDelete();
 
             $table->string('nombre', 100);
 
             $table->string('especie', 50);
 
             $table->string('raza', 100)
-                  ->nullable();
+                ->nullable();
 
             $table->string('sexo', 15);
 
             $table->date('fecha_nacimiento')
-                  ->nullable();
+                ->nullable();
 
             $table->string('color', 50)
-                  ->nullable();
+                ->nullable();
 
             $table->boolean('esterilizado')
-                  ->default(false);
+                ->default(false);
 
             $table->timestamps();
         });

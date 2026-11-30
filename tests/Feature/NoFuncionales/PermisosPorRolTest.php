@@ -23,8 +23,6 @@ use Tests\TestCase;
  * acceso y 403 cuando no. También comprueba que sin sesión toda ruta protegida
  * redirija al inicio de sesión y que el catálogo sanitario, incorporado después
  * de la versión 1.0, solo lo alcance el administrador.
- *
- *
  */
 class PermisosPorRolTest extends TestCase
 {
