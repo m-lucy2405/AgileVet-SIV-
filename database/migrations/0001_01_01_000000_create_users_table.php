@@ -18,16 +18,16 @@ return new class extends Migration
             $table->string('nombre', 100);
 
             $table->string('email', 150)
-                  ->unique();
+                ->unique();
 
             $table->string('password_hash', 255);
 
             $table->foreignId('rol_id')
-                  ->constrained('roles')
-                  ->restrictOnDelete();
+                ->constrained('roles')
+                ->restrictOnDelete();
 
             $table->boolean('estado')
-                  ->default(true);
+                ->default(true);
 
             $table->rememberToken()->default(null);
 
@@ -44,19 +44,19 @@ return new class extends Migration
             $table->string('id')->primary();
 
             $table->foreignId('user_id')
-                  ->nullable()
-                  ->index();
+                ->nullable()
+                ->index();
 
             $table->string('ip_address', 45)
-                  ->nullable();
+                ->nullable();
 
             $table->text('user_agent')
-                  ->nullable();
+                ->nullable();
 
             $table->longText('payload');
 
             $table->integer('last_activity')
-                  ->index();
+                ->index();
         });
     }
 

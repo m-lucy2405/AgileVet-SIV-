@@ -55,7 +55,7 @@ class ReporteControllerTest extends TestCase
         $mascota = $this->createMascota();
 
         foreach (['atendida', 'atendida', 'atendida', 'no_asistio', 'cancelada', 'pendiente'] as $dia => $estado) {
-            $this->createCita($mascota, $veterinario, '2026-10-' . (10 + $dia) . ' 09:00:00', $estado);
+            $this->createCita($mascota, $veterinario, '2026-10-'.(10 + $dia).' 09:00:00', $estado);
         }
         // Fuera del período: no debe contarse
         $this->createCita($mascota, $veterinario, '2026-09-15 09:00:00', 'atendida');
@@ -122,7 +122,7 @@ class ReporteControllerTest extends TestCase
         $veterinario = $this->createUser('Veterinario');
 
         foreach (['Otitis', 'otitis ', 'OTITIS', 'Gastritis'] as $dia => $diagnostico) {
-            $this->createConsulta($expediente, $veterinario, '2026-10-1' . $dia . ' 09:00:00', $diagnostico);
+            $this->createConsulta($expediente, $veterinario, '2026-10-1'.$dia.' 09:00:00', $diagnostico);
         }
 
         $this->actingAs($veterinario)

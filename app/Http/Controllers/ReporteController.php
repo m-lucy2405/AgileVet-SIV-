@@ -237,7 +237,7 @@ class ReporteController extends Controller
 
         $filas = $vacunas->concat($desparasitaciones)
             // Solo la aplicación más reciente de cada vacuna o producto por mascota
-            ->groupBy(fn (array $fila): string => $fila['mascota_id'] . '|' . $fila['tipo'] . '|' . mb_strtolower(trim($fila['nombre'])))
+            ->groupBy(fn (array $fila): string => $fila['mascota_id'].'|'.$fila['tipo'].'|'.mb_strtolower(trim($fila['nombre'])))
             ->map(fn (Collection $grupo): array => $grupo->sortByDesc(fn (array $fila) => $fila['aplicada']->timestamp)->first())
             ->filter(fn (array $fila): bool => $estado === 'vencidas'
                 ? $fila['proxima']->lt($hoy)

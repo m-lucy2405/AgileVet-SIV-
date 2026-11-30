@@ -16,20 +16,20 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('usuario_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
 
             $table->string('accion', 100);
 
             $table->string('tabla_afectada', 100);
 
             $table->unsignedBigInteger('registro_id')
-                  ->nullable();
+                ->nullable();
 
             $table->dateTime('fecha_accion');
 
             $table->text('descripcion')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

@@ -17,17 +17,17 @@ return new class extends Migration
             $table->id();
 
             $table->string('nombre', 150)
-                  ->unique();
+                ->unique();
 
             // Especie a la que aplica (Canino, Felino...); vacío = todas
             $table->string('especie', 50)
-                  ->nullable();
+                ->nullable();
 
             // Cada cuántos días se aplica el refuerzo
             $table->unsignedSmallInteger('intervalo_dias');
 
             $table->boolean('activo')
-                  ->default(true);
+                ->default(true);
 
             $table->timestamps();
         });

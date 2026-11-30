@@ -9,7 +9,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /**
  * Representa a un cliente de la clínica veterinaria.
  *
- * @package App\Models
  * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
  */
 class Cliente extends Model
@@ -28,9 +27,7 @@ class Cliente extends Model
     /**
      * Obtiene las mascotas asociadas al cliente.
      *
-     * @package App\Models
      * @author Miguel Alfredo Ayala Rodriguez <desarrollo@agilevet.com>
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
     public function mascotas(): HasMany
     {

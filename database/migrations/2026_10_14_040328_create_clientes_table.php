@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('direccion', 255);
 
             $table->string('email', 150)
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

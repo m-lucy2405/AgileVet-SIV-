@@ -2,11 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\CategoriaProducto;
 use App\Models\Cita;
 use App\Models\Cliente;
 use App\Models\Mascota;
 use App\Models\Producto;
-use App\Models\CategoriaProducto;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\Venta;

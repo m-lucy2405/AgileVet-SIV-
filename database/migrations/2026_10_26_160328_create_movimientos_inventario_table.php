@@ -17,12 +17,12 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('producto_id')
-                  ->constrained('productos')
-                  ->restrictOnDelete();
+                ->constrained('productos')
+                ->restrictOnDelete();
 
             $table->foreignId('usuario_id')
-                  ->constrained('users')
-                  ->restrictOnDelete();
+                ->constrained('users')
+                ->restrictOnDelete();
 
             // entrada, salida o ajuste
             $table->string('tipo', 20);

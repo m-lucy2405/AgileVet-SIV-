@@ -20,18 +20,18 @@ return new class extends Migration
         Schema::table('auditoria', function (Blueprint $table) {
             // Valores antes del cambio (vacío al crear)
             $table->json('valores_anteriores')
-                  ->nullable()
-                  ->after('descripcion');
+                ->nullable()
+                ->after('descripcion');
 
             // Valores después del cambio (vacío al eliminar)
             $table->json('valores_nuevos')
-                  ->nullable()
-                  ->after('valores_anteriores');
+                ->nullable()
+                ->after('valores_anteriores');
 
             // Dirección IP del usuario (45 caracteres alcanzan para IPv6)
             $table->string('ip', 45)
-                  ->nullable()
-                  ->after('valores_nuevos');
+                ->nullable()
+                ->after('valores_nuevos');
 
             // Para buscar rápido el historial de un registro y ordenar por fecha
             $table->index(['tabla_afectada', 'registro_id']);

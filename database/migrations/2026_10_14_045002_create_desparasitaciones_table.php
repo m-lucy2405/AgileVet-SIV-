@@ -13,8 +13,8 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('expediente_id')
-                  ->constrained('expedientes')
-                  ->restrictOnDelete();
+                ->constrained('expedientes')
+                ->restrictOnDelete();
 
             $table->string('producto', 150);
 
@@ -23,10 +23,10 @@ return new class extends Migration
             $table->date('fecha_aplicacion');
 
             $table->date('proxima_aplicacion')
-                  ->nullable();
+                ->nullable();
 
             $table->text('observaciones')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

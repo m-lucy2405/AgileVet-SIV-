@@ -17,10 +17,10 @@ return new class extends Migration
             $table->id();
 
             $table->string('nombre', 100)
-                  ->unique();
+                ->unique();
 
             $table->text('descripcion')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

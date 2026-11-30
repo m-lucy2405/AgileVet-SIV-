@@ -16,30 +16,30 @@ return new class extends Migration
     {
         Schema::table('vacunaciones', function (Blueprint $table) {
             $table->foreignId('catalogo_vacuna_id')
-                  ->nullable()
-                  ->after('expediente_id')
-                  ->constrained('catalogo_vacunas')
-                  ->nullOnDelete();
+                ->nullable()
+                ->after('expediente_id')
+                ->constrained('catalogo_vacunas')
+                ->nullOnDelete();
 
             $table->foreignId('cita_refuerzo_id')
-                  ->nullable()
-                  ->after('proxima_dosis')
-                  ->constrained('citas')
-                  ->nullOnDelete();
+                ->nullable()
+                ->after('proxima_dosis')
+                ->constrained('citas')
+                ->nullOnDelete();
         });
 
         Schema::table('desparasitaciones', function (Blueprint $table) {
             $table->foreignId('catalogo_desparasitante_id')
-                  ->nullable()
-                  ->after('expediente_id')
-                  ->constrained('catalogo_desparasitantes')
-                  ->nullOnDelete();
+                ->nullable()
+                ->after('expediente_id')
+                ->constrained('catalogo_desparasitantes')
+                ->nullOnDelete();
 
             $table->foreignId('cita_refuerzo_id')
-                  ->nullable()
-                  ->after('proxima_aplicacion')
-                  ->constrained('citas')
-                  ->nullOnDelete();
+                ->nullable()
+                ->after('proxima_aplicacion')
+                ->constrained('citas')
+                ->nullOnDelete();
         });
     }
 

@@ -16,8 +16,8 @@ return new class extends Migration
             $table->id();
 
             $table->foreignId('consulta_id')
-                  ->constrained('consultas')
-                  ->restrictOnDelete();
+                ->constrained('consultas')
+                ->restrictOnDelete();
 
             $table->string('medicamento', 150);
 
@@ -28,7 +28,7 @@ return new class extends Migration
             $table->string('duracion', 100);
 
             $table->text('indicaciones')
-                  ->nullable();
+                ->nullable();
 
             $table->timestamps();
         });

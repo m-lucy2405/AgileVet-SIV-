@@ -21,7 +21,7 @@ class CitaSeeder extends Seeder
             ->where('estado', true)
             ->exists();
 
-        if (!$hayMascotas || !$hayVeterinarios) {
+        if (! $hayMascotas || ! $hayVeterinarios) {
             throw new RuntimeException(
                 'Primero debes registrar mascotas y veterinarios activos.'
             );
@@ -40,4 +40,3 @@ class CitaSeeder extends Seeder
             ->create();
     }
 }
-

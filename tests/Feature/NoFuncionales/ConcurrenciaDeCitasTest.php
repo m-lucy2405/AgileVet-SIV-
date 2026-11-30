@@ -9,6 +9,7 @@ use App\Models\Role;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 /**
@@ -117,7 +118,7 @@ class ConcurrenciaDeCitasTest extends TestCase
         Mascota $mascota,
         User $veterinario,
         CarbonImmutable $horario,
-    ): \Illuminate\Testing\TestResponse {
+    ): TestResponse {
         return $this->actingAs($this->recepcionista)->post(route('citas.store'), [
             'mascota_id' => $mascota->id,
             'veterinario_id' => $veterinario->id,
