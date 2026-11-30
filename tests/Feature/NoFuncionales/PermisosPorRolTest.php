@@ -21,8 +21,8 @@ use Tests\TestCase;
  * Recorre todas las pantallas protegidas del sistema con cada uno de los tres
  * roles y comprueba que devuelvan el código esperado: 200 cuando el rol tiene
  * acceso y 403 cuando no. También comprueba que sin sesión toda ruta protegida
- * redirija al inicio de sesión y que no exista ninguna ruta para modificar el
- * catálogo sanitario.
+ * redirija al inicio de sesión y que el catálogo sanitario, incorporado después
+ * de la versión 1.0, solo lo alcance el administrador.
  *
  *
  */
@@ -88,18 +88,29 @@ class PermisosPorRolTest extends TestCase
      | Catálogo sanitario
      * ------------------------------------------------------------------ */
 
-    public function test_no_existe_ninguna_ruta_para_modificar_el_catalogo_sanitario(): void
+    /**
+     * El catálogo sanitario no existía en la versión 1.0. Desde que se incorporó,
+     * la comprobación deja de ser que no haya rutas y pasa a ser que esas rutas
+     * queden reservadas al administrador.
+     */
+    public function test_el_catalogo_sanitario_solo_lo_alcanza_el_administrador(): void
     {
         $rutas = collect(Route::getRoutes())
             ->map(fn ($ruta): string => $ruta->uri())
             ->filter(fn (string $uri): bool => str_contains(mb_strtolower($uri), 'catalogo'))
             ->values();
 
-        $this->assertCount(
-            0,
+        $this->assertNotEmpty(
             $rutas,
-            'El catálogo sanitario no debe tener rutas; se encontraron: '.$rutas->implode(', '),
+            'El catálogo sanitario debe tener sus rutas registradas.',
         );
+
+        $pantalla = route('catalogos.index', ['tipo' => 'vacunas']);
+
+        $this->get($pantalla)->assertRedirect(route('login'));
+        $this->actingAs($this->createUser('Veterinario'))->get($pantalla)->assertForbidden();
+        $this->actingAs($this->createUser('Recepcionista'))->get($pantalla)->assertForbidden();
+        $this->actingAs($this->createUser('Administrador'))->get($pantalla)->assertOk();
     }
 
     /* ------------------------------------------------------------------
